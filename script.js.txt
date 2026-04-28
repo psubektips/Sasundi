@@ -1,0 +1,129 @@
+let score=0;
+let progress=0;
+
+const soalList=[
+ {soal:"ᮔ",jawaban:"na",opsi:["ha","na","ca"]},
+ {soal:"ᮠ",jawaban:"ha",opsi:["ha","na","ra"]}
+];
+
+// SOUND
+function play(id){
+ document.getElementById(id).currentTime=0;
+ document.getElementById(id).play();
+}
+
+// MAUNG
+function maung(text){
+ document.getElementById("maungText").innerText=text;
+}
+
+// LOGIN
+function login(){
+ play("klik");
+ let nama=document.getElementById("nama").value;
+ localStorage.setItem("nama",nama);
+
+ document.getElementById("user").innerText=nama;
+ show("dashboard");
+ maung("Hayu urang maén!");
+}
+
+// NAVIGASI
+function show(id){
+ document.querySelectorAll(".card").forEach(e=>e.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+
+// GAME
+function mulaiGame(){
+ play("klik");
+ score=0;
+ progress=0;
+ show("game");
+ loadSoal();
+}
+
+function loadSoal(){
+ let s=soalList[Math.floor(Math.random()*soalList.length)];
+ document.getElementById("soal").innerText=s.soal;
+
+ let html="";
+ s.opsi.forEach(o=>{
+  html+=`<button onclick="jawab('${o}','${s.jawaban}')">${o}</button>`;
+ });
+
+ document.getElementById("opsi").innerHTML=html;
+}
+
+// JAWAB
+function jawab(pilih,benar){
+ if(pilih===benar){
+  play("benar");
+  maung("Hebat pisan!");
+  score+=10;
+  confetti();
+ }else{
+  play("salah");
+  maung("Coba deui!");
+ }
+
+ progress+=20;
+ document.getElementById("score").innerText=score;
+ document.getElementById("progressBar").style.width=progress+"%";
+
+ if(progress>=100){
+  selesai();
+ }else{
+  loadSoal();
+ }
+}
+
+// SELESAI
+function selesai(){
+ maung("Anjeun hebat!");
+ simpanNilai();
+ show("dashboard");
+}
+
+// SIMPAN
+function simpanNilai(){
+ let data=JSON.parse(localStorage.getItem("nilai"))||[];
+ data.push({nama:localStorage.getItem("nama"),skor:score});
+ localStorage.setItem("nilai",JSON.stringify(data));
+}
+
+// LEADERBOARD
+function lihatLeaderboard(){
+ show("leaderboard");
+ let data=JSON.parse(localStorage.getItem("nilai"))||[];
+ data.sort((a,b)=>b.skor-a.skor);
+
+ let html="";
+ data.slice(0,5).forEach(d=>{
+  html+=`<li>${d.nama} - ${d.skor}</li>`;
+ });
+
+ document.getElementById("list").innerHTML=html;
+}
+
+// EXCEL
+function exportExcel(){
+ let data=JSON.parse(localStorage.getItem("nilai"))||[];
+ const ws=XLSX.utils.json_to_sheet(data);
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,"Nilai");
+ XLSX.writeFile(wb,"nilai.xlsx");
+}
+
+// CONFETTI
+function confetti(){
+ let c=document.getElementById("confetti");
+ let ctx=c.getContext("2d");
+ c.width=window.innerWidth;
+ c.height=window.innerHeight;
+
+ for(let i=0;i<100;i++){
+  ctx.fillStyle="hsl("+Math.random()*360+",100%,50%)";
+  ctx.fillRect(Math.random()*c.width,Math.random()*c.height,5,5);
+ }
+}
