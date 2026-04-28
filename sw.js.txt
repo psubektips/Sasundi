@@ -1,0 +1,15 @@
+const cacheName="sasundi-v2";
+
+self.addEventListener("install",e=>{
+ e.waitUntil(
+  caches.open(cacheName).then(c=>{
+   return c.addAll(["./","index.html","style.css","script.js"]);
+  })
+ );
+});
+
+self.addEventListener("fetch",e=>{
+ e.respondWith(
+  caches.match(e.request).then(r=>r||fetch(e.request))
+ );
+});
